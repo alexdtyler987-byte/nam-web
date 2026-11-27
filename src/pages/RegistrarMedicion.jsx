@@ -17,6 +17,7 @@ function valoresDe(p) {
 }
 
 // Ventana emergente para registrar una nueva medición.
+// Solo peso y talla son necesarios para el IMC; el resto va en un bloque opcional.
 // - onPacienteGuardado(paciente): el paciente ya se actualizó en la base (para refrescar la lista).
 // - onExito({ historial }): todo salió bien; historial indica si se agregó un punto a la gráfica.
 // - onCerrar(): cerrar la ventana.
@@ -27,6 +28,12 @@ function RegistrarMedicion({ paciente, onPacienteGuardado, onExito, onCerrar }) 
   const [aviso, setAviso] = useState('')
   const cajaRef = useRef(null)
   const pesoRef = useRef(null)
+
+  // El bloque opcional empieza abierto solo si ya hay datos guardados ahí.
+  const extrasAbiertos =
+    String(inicial.cintura) !== '' ||
+    String(inicial.cadera) !== '' ||
+    String(inicial.pesoIdeal) !== ''
 
   const hayCambios = Object.keys(inicial).some((k) => String(form[k]) !== String(inicial[k]))
   const imcPrevio = calcularIMC(form.peso, form.altura)
@@ -53,7 +60,7 @@ function RegistrarMedicion({ paciente, onPacienteGuardado, onExito, onCerrar }) 
     if (event.key !== 'Tab' || !cajaRef.current) return
     const enfocables = Array.from(
       cajaRef.current.querySelectorAll('input, select, textarea, button'),
-    ).filter((el) => !el.disabled)
+    ).filter((el) => !el.disabled && el.offsetParent !== null)
     if (enfocables.length === 0) return
 
     const primero = enfocables[0]
@@ -106,8 +113,9 @@ function RegistrarMedicion({ paciente, onPacienteGuardado, onExito, onCerrar }) 
       >
         <h2 id="titulo-medicion">Registrar nueva medición</h2>
         <p className="medicion-ayuda">
-          {nombrePaciente(paciente)} · Se guarda en el historial y actualiza el IMC y la gráfica de
-          evolución. Si registras otra medición el mismo día, se conserva la última.
+          {nombrePaciente(paciente)} · Solo el peso y la talla son necesarios. Se guarda en el
+          historial y actualiza el IMC y la gráfica de evolución. Si registras otra medición el
+          mismo día, se conserva la última.
         </p>
 
         {aviso ? (
@@ -139,26 +147,6 @@ function RegistrarMedicion({ paciente, onPacienteGuardado, onExito, onCerrar }) 
               disabled={guardando}
             />
           </label>
-          <label className="campo">
-            Cintura (cm)
-            <input
-              type="number"
-              step="0.1"
-              value={form.cintura}
-              onChange={(e) => cambiar('cintura', e.target.value)}
-              disabled={guardando}
-            />
-          </label>
-          <label className="campo">
-            Cadera (cm)
-            <input
-              type="number"
-              step="0.1"
-              value={form.cadera}
-              onChange={(e) => cambiar('cadera', e.target.value)}
-              disabled={guardando}
-            />
-          </label>
         </div>
 
         <p className="medicion-imc" aria-live="polite">
@@ -187,16 +175,6 @@ function RegistrarMedicion({ paciente, onPacienteGuardado, onExito, onCerrar }) 
             </select>
           </label>
           <label className="campo">
-            Peso ideal (kg)
-            <input
-              type="number"
-              step="0.1"
-              value={form.pesoIdeal}
-              onChange={(e) => cambiar('pesoIdeal', e.target.value)}
-              disabled={guardando}
-            />
-          </label>
-          <label className="campo">
             Fecha de nacimiento
             <input
               type="date"
@@ -206,6 +184,47 @@ function RegistrarMedicion({ paciente, onPacienteGuardado, onExito, onCerrar }) 
             />
           </label>
         </div>
+
+        <details open={extrasAbiertos} style={{ margin: '16px 0 4px' }}>
+          <summary style={{ cursor: 'pointer', fontWeight: 700, padding: '8px 0' }}>
+            Mediciones adicionales (opcional)
+          </summary>
+          <p className="medicion-ayuda" style={{ marginTop: 0 }}>
+            Puedes completarlas en un control posterior.
+          </p>
+          <div className="form-grid">
+            <label className="campo">
+              Cintura (cm)
+              <input
+                type="number"
+                step="0.1"
+                value={form.cintura}
+                onChange={(e) => cambiar('cintura', e.target.value)}
+                disabled={guardando}
+              />
+            </label>
+            <label className="campo">
+              Cadera (cm)
+              <input
+                type="number"
+                step="0.1"
+                value={form.cadera}
+                onChange={(e) => cambiar('cadera', e.target.value)}
+                disabled={guardando}
+              />
+            </label>
+            <label className="campo">
+              Peso ideal (kg)
+              <input
+                type="number"
+                step="0.1"
+                value={form.pesoIdeal}
+                onChange={(e) => cambiar('pesoIdeal', e.target.value)}
+                disabled={guardando}
+              />
+            </label>
+          </div>
+        </details>
 
         <div className="modal-acciones">
           <button type="button" className="btn-secundario" onClick={onCerrar} disabled={guardando}>
