@@ -5,12 +5,14 @@ import Panel from './pages/Panel'
 import Inicio from './pages/Inicio'
 import ListaPacientes from './pages/ListaPacientes'
 import DetallePaciente from './pages/DetallePaciente'
+import Privacidad from './pages/Privacidad'
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Registro />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/privacidad" element={<Privacidad />} />
       <Route path="/panel" element={<Panel />}>
         <Route index element={<Inicio />} />
         <Route path="pacientes" element={<ListaPacientes />} />

@@ -1,0 +1,78 @@
+.privacidad {
+  min-height: 100vh;
+  padding: 40px 6vw 64px;
+  color: var(--tinta);
+}
+
+.privacidad-contenido {
+  max-width: 68ch;
+  margin: 0 auto;
+  line-height: 1.65;
+}
+
+.privacidad-logo {
+  margin-bottom: 24px;
+}
+
+.privacidad-contenido h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.privacidad-contenido h2 {
+  margin: 36px 0 8px;
+  font-size: 1.2rem;
+  line-height: 1.3;
+}
+
+.privacidad-contenido p,
+.privacidad-contenido ul,
+.privacidad-contenido ol {
+  margin: 0 0 12px;
+}
+
+.privacidad-contenido ul,
+.privacidad-contenido ol {
+  padding-left: 1.4em;
+}
+
+.privacidad-contenido li {
+  margin-bottom: 4px;
+}
+
+.privacidad-contenido a {
+  color: var(--verde);
+  text-underline-offset: 2px;
+  overflow-wrap: anywhere;
+}
+.privacidad-contenido a:focus-visible {
+  outline: 3px solid rgba(15, 123, 66, 0.35);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.privacidad-version {
+  margin: 0 0 24px;
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
+}
+
+.privacidad-resumen {
+  padding: 16px 20px;
+  border-radius: var(--radio);
+  background: #e8f5ee;
+}
+.privacidad-resumen h2 {
+  margin-top: 0;
+  color: var(--verde);
+}
+.privacidad-resumen ul {
+  margin-bottom: 0;
+}
+
+.privacidad-pie {
+  margin-top: 40px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borde-input);
+}
