@@ -1,122 +1,140 @@
-import { useState } from 'react'
-import { useNavigate, Link } from 'react-router-dom'
-import { supabase } from '../supabaseClient'
-import Logo from './Logo'
-import PanelVisual from './PanelVisual'
-import './Registro.css'
+import { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { supabase } from "../supabaseClient";
+import Logo from "./Logo";
+import PanelVisual from "./PanelVisual";
+import "./Registro.css";
 
-const VERSION_POLITICA = '1.0'
+const VERSION_POLITICA = "1.0";
 
 const PAISES = [
-  'Perú', 'Argentina', 'Bolivia', 'Chile', 'Colombia', 'Ecuador',
-  'España', 'México', 'Venezuela', 'Otro',
-]
+  "Perú",
+  "Argentina",
+  "Bolivia",
+  "Chile",
+  "Colombia",
+  "Ecuador",
+  "España",
+  "México",
+  "Venezuela",
+  "Otro",
+];
 
 function Registro() {
-  const navigate = useNavigate()
-  const [nombreCompleto, setNombreCompleto] = useState('')
-  const [email, setEmail] = useState('')
-  const [pais, setPais] = useState('Perú')
-  const [tipoEjercicio, setTipoEjercicio] = useState('')
-  const [institucion, setInstitucion] = useState('')
-  const [whatsapp, setWhatsapp] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
-  const [aceptaPolitica, setAceptaPolitica] = useState(false)
-  const [error, setError] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const [correoEnviadoA, setCorreoEnviadoA] = useState('')
+  const navigate = useNavigate();
+  const [nombreCompleto, setNombreCompleto] = useState("");
+  const [email, setEmail] = useState("");
+  const [pais, setPais] = useState("Perú");
+  const [tipoEjercicio, setTipoEjercicio] = useState("");
+  const [institucion, setInstitucion] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [aceptaPolitica, setAceptaPolitica] = useState(false);
+  const [error, setError] = useState("");
+  const [enviando, setEnviando] = useState(false);
+  const [correoEnviadoA, setCorreoEnviadoA] = useState("");
 
   async function handleSubmit(event) {
-    event.preventDefault()
-    setError('')
+    event.preventDefault();
+    setError("");
 
-    const nombre = nombreCompleto.trim()
-    const correo = email.trim()
-    const telefono = whatsapp.trim()
+    const nombre = nombreCompleto.trim();
+    const correo = email.trim();
+    const telefono = whatsapp.trim();
 
     if (!nombre) {
-      setError('El nombre completo es obligatorio.')
-      return
+      setError("El nombre completo es obligatorio.");
+      return;
     }
 
     if (!correo) {
-      setError('El correo electrónico es obligatorio.')
-      return
+      setError("El correo electrónico es obligatorio.");
+      return;
     }
 
     if (!tipoEjercicio) {
-      setError('Indica si ejerces de forma independiente o en una institución.')
-      return
+      setError(
+        "Indica si ejerces de forma independiente o en una institución.",
+      );
+      return;
     }
 
     if (telefono && !/^\+?[\d\s-]{7,20}$/.test(telefono)) {
-      setError('El WhatsApp solo puede tener números, espacios y un + al inicio.')
-      return
+      setError(
+        "El WhatsApp solo puede tener números, espacios y un + al inicio.",
+      );
+      return;
     }
 
     if (password.length < 8) {
-      setError('La contraseña debe tener al menos 8 caracteres.')
-      return
+      setError("La contraseña debe tener al menos 8 caracteres.");
+      return;
     }
 
     if (password !== confirmPassword) {
-      setError('Las contraseñas no coinciden.')
-      return
+      setError("Las contraseñas no coinciden.");
+      return;
     }
 
     if (!aceptaPolitica) {
-      setError('Para crear tu cuenta debes aceptar la Política de Privacidad.')
-      return
+      setError("Para crear tu cuenta debes aceptar la Política de Privacidad.");
+      return;
     }
 
-    setEnviando(true)
+    setEnviando(true);
 
     try {
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: correo,
         password,
         options: {
+          emailRedirectTo: `${window.location.origin}/cuenta-activada`,
           data: {
             nombre,
-            role: 'nutricionista',
+            role: "nutricionista",
             pais,
             tipo_ejercicio: tipoEjercicio,
-            institucion: tipoEjercicio === 'institucion' ? institucion.trim() : '',
+            institucion:
+              tipoEjercicio === "institucion" ? institucion.trim() : "",
             whatsapp: telefono,
             acepto_politica: true,
             version_politica: VERSION_POLITICA,
           },
         },
-      })
+      });
 
       if (signUpError) {
-        setError(mensajeDeError(signUpError.message))
-        return
+        setError(mensajeDeError(signUpError.message));
+        return;
       }
 
       // Con la confirmación por correo activa, Supabase no avisa si el correo ya existe:
       // devuelve un usuario sin identidades.
-      if (data.user && data.user.identities && data.user.identities.length === 0) {
-        setError('Este correo ya está registrado.')
-        return
+      if (
+        data.user &&
+        data.user.identities &&
+        data.user.identities.length === 0
+      ) {
+        setError("Este correo ya está registrado.");
+        return;
       }
 
       // Si hay sesión, la confirmación por correo está desactivada: entra directo.
       if (data.session) {
-        navigate('/panel')
-        return
+        navigate("/panel");
+        return;
       }
 
-      setCorreoEnviadoA(correo)
+      setCorreoEnviadoA(correo);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : 'No se pudo completar el registro. Inténtalo de nuevo.',
-      )
+          : "No se pudo completar el registro. Inténtalo de nuevo.",
+      );
     } finally {
-      setEnviando(false)
+      setEnviando(false);
     }
   }
 
@@ -128,11 +146,13 @@ function Registro() {
             <Logo ancho={200} className="registro-logo" />
             <h1 className="registro-titulo">Revisa tu correo</h1>
             <p className="registro-subtitulo">
-              Enviamos un enlace de confirmación a <strong>{correoEnviadoA}</strong>.
-              Ábrelo para activar tu cuenta y luego inicia sesión.
+              Enviamos un enlace de confirmación a{" "}
+              <strong>{correoEnviadoA}</strong>. Ábrelo para activar tu cuenta.
+              Después, inicia sesión con tu correo y la contraseña que creaste.
             </p>
             <p className="registro-nota">
-              Si no lo ves en unos minutos, revisa la carpeta de spam o correo no deseado.
+              Si no lo ves en unos minutos, revisa la carpeta de spam o correo
+              no deseado.
             </p>
             <Link className="registro-boton registro-boton-enlace" to="/login">
               Ir a iniciar sesión
@@ -142,7 +162,7 @@ function Registro() {
 
         <PanelVisual />
       </main>
-    )
+    );
   }
 
   return (
@@ -159,7 +179,8 @@ function Registro() {
           </div>
 
           <p className="registro-aviso">
-            Beta de prueba: usa pacientes ficticios. No ingreses datos de pacientes reales.
+            Beta de prueba: usa pacientes ficticios. No ingreses datos de
+            pacientes reales.
           </p>
 
           {error ? (
@@ -224,7 +245,7 @@ function Registro() {
             </select>
           </label>
 
-          {tipoEjercicio === 'institucion' ? (
+          {tipoEjercicio === "institucion" ? (
             <label className="registro-campo">
               Institución o empresa (opcional)
               <input
@@ -252,8 +273,9 @@ function Registro() {
               disabled={enviando}
             />
             <span className="registro-nota">
-              Lo usaremos solo para pedirte tu opinión sobre la beta y validar si ÑAM
-              resuelve problemas reales de tu trabajo. No enviaremos publicidad.
+              Lo usaremos solo para pedirte tu opinión sobre la beta y validar
+              si ÑAM resuelve problemas reales de tu trabajo. No enviaremos
+              publicidad.
             </span>
           </label>
 
@@ -290,17 +312,17 @@ function Registro() {
               disabled={enviando}
             />
             <span>
-              Acepto la{' '}
+              Acepto la{" "}
               <Link to="/privacidad" target="_blank" rel="noopener noreferrer">
                 Política de Privacidad
-              </Link>{' '}
-              y que ÑAM trate mis datos para crear mi cuenta, darme acceso a la beta y
-              contactarme sobre ella.
+              </Link>{" "}
+              y que ÑAM trate mis datos para crear mi cuenta, darme acceso a la
+              beta y contactarme sobre ella.
             </span>
           </label>
 
           <button className="registro-boton" type="submit" disabled={enviando}>
-            {enviando ? 'Creando cuenta…' : 'Crear cuenta'}
+            {enviando ? "Creando cuenta…" : "Crear cuenta"}
           </button>
 
           <p className="registro-subtitulo">
@@ -311,37 +333,40 @@ function Registro() {
 
       <PanelVisual />
     </main>
-  )
+  );
 }
 
 function mensajeDeError(mensaje) {
-  const texto = mensaje.toLowerCase()
+  const texto = mensaje.toLowerCase();
 
-  if (texto.includes('already registered') || texto.includes('already been registered')) {
-    return 'Este correo ya está registrado.'
+  if (
+    texto.includes("already registered") ||
+    texto.includes("already been registered")
+  ) {
+    return "Este correo ya está registrado.";
   }
 
-  if (texto.includes('database error') || texto.includes('no autorizado')) {
-    return 'No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.'
+  if (texto.includes("database error") || texto.includes("no autorizado")) {
+    return "No se pudo crear la cuenta. Revisa los datos e inténtalo de nuevo.";
   }
 
-  if (texto.includes('rate limit')) {
-    return 'Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.'
+  if (texto.includes("rate limit")) {
+    return "Se enviaron demasiados correos. Espera unos minutos e inténtalo de nuevo.";
   }
 
-  if (texto.includes('invalid email') || texto.includes('email address')) {
-    return 'El correo electrónico no es válido.'
+  if (texto.includes("invalid email") || texto.includes("email address")) {
+    return "El correo electrónico no es válido.";
   }
 
-  if (texto.includes('password')) {
-    return 'La contraseña no cumple los requisitos de seguridad.'
+  if (texto.includes("password")) {
+    return "La contraseña no cumple los requisitos de seguridad.";
   }
 
-  if (texto.includes('failed to fetch') || texto.includes('network')) {
-    return 'No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.'
+  if (texto.includes("failed to fetch") || texto.includes("network")) {
+    return "No hay conexión con el servidor. Revisa tu red e inténtalo de nuevo.";
   }
 
-  return mensaje || 'No se pudo completar el registro. Inténtalo de nuevo.'
+  return mensaje || "No se pudo completar el registro. Inténtalo de nuevo.";
 }
 
-export default Registro
+export default Registro;
