@@ -211,10 +211,10 @@ function DetallePaciente() {
   const imc = calcularIMC(paciente["Peso actual"], paciente.Altura);
   const categoria = categoriaIMC(imc);
   const edad = edadDesde(paciente.fecha_nacimiento);
-  const subtitulo = [
-    paciente.DNI ? `DNI ${paciente.DNI}` : null,
-    edad != null ? `${edad} años` : null,
+    const subtitulo = [
+    edad != null ? `${edad} años` : "Edad no registrada",
     paciente.sexo,
+    paciente.DNI ? `DNI ${paciente.DNI}` : null,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -288,7 +288,7 @@ function DetallePaciente() {
             onContinuar={(paso) => setAsistente({ paso })}
           />
 
-          <div className="detalle-grid">
+                    <div className="detalle-grid">
             <section className="tarjeta tarjeta-silueta">
               <Silueta sexo={paciente.sexo} color={colorCategoria(imc)} />
             </section>
@@ -307,6 +307,10 @@ function DetallePaciente() {
               </div>
 
               <div className="medidas">
+                <div className="medida">
+                  <span>Edad</span>
+                  <strong>{edad != null ? `${edad} años` : "—"}</strong>
+                </div>
                 <div className="medida">
                   <span>Peso (kg)</span>
                   <strong>{paciente["Peso actual"] || "—"}</strong>
@@ -350,7 +354,7 @@ function DetallePaciente() {
               </p>
             </section>
           </div>
-
+          
           <Diagnosticos
             key={`diagnosticos-${versionAsistente}`}
             paciente={paciente}

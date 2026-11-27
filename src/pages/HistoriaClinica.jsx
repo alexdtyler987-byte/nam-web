@@ -3,9 +3,10 @@ import { supabase } from '../supabaseClient'
 import { formatoFecha } from './utilidades'
 import { sincronizarHistorial } from './sincronizacionApp'
 
+// Nota: tipo_sangre ya no se pide ni se envía. La columna sigue en la base de datos,
+// así que los valores guardados antes (y lo que lee la app móvil) no se pierden.
 const VACIO = {
   motivo_consulta: '',
-  tipo_sangre: '',
   alergias: '',
   antecedentes: '',
   medicacion: '',
@@ -18,7 +19,6 @@ const VACIO = {
   notas: '',
 }
 
-const SANGRE = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 const ACTIVIDAD = ['Sedentaria', 'Ligera', 'Moderada', 'Intensa']
 const FRECUENCIA = ['No', 'Ocasional', 'Frecuente']
 
@@ -54,6 +54,7 @@ function HistoriaClinica({
   const [form, setForm] = useState(VACIO)
   const [alergiasGuardadas, setAlergiasGuardadas] = useState('')
   const [actualizado, setActualizado] = useState(null)
+  const [abrirExtras, setAbrirExtras] = useState(false)
   const [cargando, setCargando] = useState(true)
   const [guardando, setGuardando] = useState(false)
   const [mensaje, setMensaje] = useState('')
@@ -86,6 +87,12 @@ function HistoriaClinica({
       setForm(aFormulario(data))
       setAlergiasGuardadas(data?.alergias ?? '')
       setActualizado(data?.actualizado_en ?? null)
+      // Los hábitos adicionales empiezan abiertos solo si ya tienen datos guardados.
+      setAbrirExtras(
+        Boolean(
+          data?.comidas_fuera_semana != null || data?.tabaco || data?.alcohol,
+        ),
+      )
       setCargando(false)
     }
 
@@ -106,10 +113,10 @@ function HistoriaClinica({
     setMensaje('')
     setError('')
 
+    // No se incluye tipo_sangre: el upsert solo toca las columnas enviadas.
     const fila = {
       paciente_id: paciente.id,
       motivo_consulta: textoONulo(form.motivo_consulta),
-      tipo_sangre: form.tipo_sangre || null,
       alergias: textoONulo(form.alergias),
       antecedentes: textoONulo(form.antecedentes),
       medicacion: textoONulo(form.medicacion),
@@ -162,16 +169,6 @@ function HistoriaClinica({
 
       <h3 className="hc-seccion">Historial médico</h3>
       <div className="form-grid">
-        <label className="campo">
-          Tipo de sangre
-          <select value={form.tipo_sangre} onChange={(e) => cambiar('tipo_sangre', e.target.value)}>
-            <option value="">Sin especificar</option>
-            {SANGRE.map((t) => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-        </label>
-
         <label className="campo campo-ancho">
           Motivo de consulta
           <textarea rows={2} value={form.motivo_consulta} onChange={(e) => cambiar('motivo_consulta', e.target.value)} />
@@ -215,36 +212,43 @@ function HistoriaClinica({
           <input type="number" step="0.1" min="0" value={form.agua_litros} onChange={(e) => cambiar('agua_litros', e.target.value)} />
         </label>
 
-        <label className="campo">
-          Comidas fuera de casa por semana
-          <input type="number" min="0" max="21" value={form.comidas_fuera_semana} onChange={(e) => cambiar('comidas_fuera_semana', e.target.value)} />
-        </label>
-
-        <label className="campo">
-          Tabaco
-          <select value={form.tabaco} onChange={(e) => cambiar('tabaco', e.target.value)}>
-            <option value="">Sin especificar</option>
-            {FRECUENCIA.map((f) => (
-              <option key={f} value={f}>{f}</option>
-            ))}
-          </select>
-        </label>
-
-        <label className="campo">
-          Alcohol
-          <select value={form.alcohol} onChange={(e) => cambiar('alcohol', e.target.value)}>
-            <option value="">Sin especificar</option>
-            {FRECUENCIA.map((f) => (
-              <option key={f} value={f}>{f}</option>
-            ))}
-          </select>
-        </label>
-
         <label className="campo campo-ancho">
           Notas sobre el estilo de vida
           <textarea rows={2} value={form.notas} onChange={(e) => cambiar('notas', e.target.value)} />
         </label>
       </div>
+
+      <details open={abrirExtras} style={{ margin: '4px 0 16px' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700, padding: '8px 0' }}>
+          Hábitos adicionales (opcional)
+        </summary>
+        <div className="form-grid">
+          <label className="campo">
+            Comidas fuera de casa por semana
+            <input type="number" min="0" max="21" value={form.comidas_fuera_semana} onChange={(e) => cambiar('comidas_fuera_semana', e.target.value)} />
+          </label>
+
+          <label className="campo">
+            Tabaco
+            <select value={form.tabaco} onChange={(e) => cambiar('tabaco', e.target.value)}>
+              <option value="">Sin especificar</option>
+              {FRECUENCIA.map((f) => (
+                <option key={f} value={f}>{f}</option>
+              ))}
+            </select>
+          </label>
+
+          <label className="campo">
+            Alcohol
+            <select value={form.alcohol} onChange={(e) => cambiar('alcohol', e.target.value)}>
+              <option value="">Sin especificar</option>
+              {FRECUENCIA.map((f) => (
+                <option key={f} value={f}>{f}</option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </details>
 
       {enAsistente ? (
         <div className="asistente-acciones">
