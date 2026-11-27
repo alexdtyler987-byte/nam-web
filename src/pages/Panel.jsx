@@ -4,6 +4,7 @@ import { supabase } from '../supabaseClient'
 import { diaLima, fechaHoy, horaLima, iniciales, nombrePaciente, rangoDiaLima } from './utilidades'
 import FotoComida from './FotoComida'
 import Logo from './Logo'
+import AvisoBeta from './AvisoBeta'
 import { esReciente, textoAlerta } from './fotos'
 import './Panel.css'
 import './Refinamientos.css'
@@ -224,6 +225,7 @@ function Panel() {
       </aside>
 
       <main className="contenido">
+        <AvisoBeta />
         {alertas.length > 0 && !enInicio ? (
           <section className="alertas" aria-live="polite">
             <div className="alertas-cabecera">

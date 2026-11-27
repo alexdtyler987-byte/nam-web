@@ -9,6 +9,7 @@ function aNumero(valor) {
 }
 
 // Paso 3: medidas del paciente. Se guardan en PACIENTES y en el historial (gráfica de evolución).
+// Solo peso y talla son necesarios; cintura, cadera y peso ideal van en un bloque opcional.
 // - onPaciente(paciente): la fila del paciente cambió
 // - onSiguiente(): guardado correcto, pasar al siguiente paso
 function PasoMedidas({ paciente, onPaciente, onAtras, onOmitir, onSiguiente }) {
@@ -19,6 +20,12 @@ function PasoMedidas({ paciente, onPaciente, onAtras, onOmitir, onSiguiente }) {
     cadera: paciente.cadera ?? '',
     pesoIdeal: paciente['Peso ideal'] ?? '',
   })
+  // El bloque opcional empieza abierto solo si ya hay datos guardados ahí.
+  const [extrasAbiertos] = useState(() =>
+    [paciente.cintura, paciente.cadera, paciente['Peso ideal']].some(
+      (valor) => valor != null && valor !== '',
+    ),
+  )
   const [guardando, setGuardando] = useState(false)
   const [error, setError] = useState('')
 
@@ -58,7 +65,8 @@ function PasoMedidas({ paciente, onPaciente, onAtras, onOmitir, onSiguiente }) {
   return (
     <form className="asistente-form" onSubmit={guardar} noValidate>
       <p className="asistente-ayuda">
-        Estas medidas se guardan en el historial: son el primer punto de la gráfica de evolución del paciente.
+        Solo el peso y la talla son necesarios. Se guardan en el historial: son el primer punto de la
+        gráfica de evolución del paciente.
       </p>
 
       {error ? (
@@ -88,36 +96,6 @@ function PasoMedidas({ paciente, onPaciente, onAtras, onOmitir, onSiguiente }) {
             disabled={guardando}
           />
         </label>
-        <label className="campo">
-          Cintura (cm)
-          <input
-            type="number"
-            step="0.1"
-            value={form.cintura}
-            onChange={(e) => cambiar('cintura', e.target.value)}
-            disabled={guardando}
-          />
-        </label>
-        <label className="campo">
-          Cadera (cm)
-          <input
-            type="number"
-            step="0.1"
-            value={form.cadera}
-            onChange={(e) => cambiar('cadera', e.target.value)}
-            disabled={guardando}
-          />
-        </label>
-        <label className="campo">
-          Peso ideal (kg)
-          <input
-            type="number"
-            step="0.1"
-            value={form.pesoIdeal}
-            onChange={(e) => cambiar('pesoIdeal', e.target.value)}
-            disabled={guardando}
-          />
-        </label>
       </div>
 
       <p className="medicion-imc" aria-live="polite">
@@ -130,6 +108,47 @@ function PasoMedidas({ paciente, onPaciente, onAtras, onOmitir, onSiguiente }) {
           'Ingresa peso y talla para calcular el IMC.'
         )}
       </p>
+
+      <details open={extrasAbiertos} style={{ margin: '8px 0 16px' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 700, padding: '8px 0' }}>
+          Mediciones adicionales (opcional)
+        </summary>
+        <p className="asistente-ayuda" style={{ marginTop: 0 }}>
+          Puedes completarlas en un control posterior.
+        </p>
+        <div className="form-grid">
+          <label className="campo">
+            Cintura (cm)
+            <input
+              type="number"
+              step="0.1"
+              value={form.cintura}
+              onChange={(e) => cambiar('cintura', e.target.value)}
+              disabled={guardando}
+            />
+          </label>
+          <label className="campo">
+            Cadera (cm)
+            <input
+              type="number"
+              step="0.1"
+              value={form.cadera}
+              onChange={(e) => cambiar('cadera', e.target.value)}
+              disabled={guardando}
+            />
+          </label>
+          <label className="campo">
+            Peso ideal (kg)
+            <input
+              type="number"
+              step="0.1"
+              value={form.pesoIdeal}
+              onChange={(e) => cambiar('pesoIdeal', e.target.value)}
+              disabled={guardando}
+            />
+          </label>
+        </div>
+      </details>
 
       <div className="asistente-acciones">
         <button type="button" className="btn-secundario" onClick={onAtras} disabled={guardando}>
