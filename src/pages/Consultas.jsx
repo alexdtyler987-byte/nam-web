@@ -129,16 +129,10 @@ function Consultas({ paciente }) {
         </p>
       ) : null}
 
-      {!cargando && ultima ? (
-        proxima ? (
-          <p className={dias < 0 ? 'proximo-control proximo-control-vencido' : 'proximo-control'}>
-            Próximo control: {fechaLarga(proxima)} · {textoPlazo(dias)}
-          </p>
-        ) : (
-          <p className="proximo-control proximo-control-sin">
-            No hay un próximo control programado. Puedes agregarlo editando la última consulta.
-          </p>
-        )
+            {!cargando && ultima && proxima ? (
+        <p className={dias < 0 ? 'proximo-control proximo-control-vencido' : 'proximo-control'}>
+          Próximo control: {fechaLarga(proxima)} · {textoPlazo(dias)}
+        </p>
       ) : null}
 
       {cargando ? <div className="esqueleto esq-tira" aria-label="Cargando consultas" /> : null}

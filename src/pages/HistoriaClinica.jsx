@@ -212,9 +212,14 @@ function HistoriaClinica({
           <input type="number" step="0.1" min="0" value={form.agua_litros} onChange={(e) => cambiar('agua_litros', e.target.value)} />
         </label>
 
-        <label className="campo campo-ancho">
-          Notas sobre el estilo de vida
-          <textarea rows={2} value={form.notas} onChange={(e) => cambiar('notas', e.target.value)} />
+                <label className="campo campo-ancho">
+          Notas de la consulta y estilo de vida
+          <textarea
+            rows={4}
+            value={form.notas}
+            onChange={(e) => cambiar('notas', e.target.value)}
+            placeholder="Todo lo que quieras anotar de la consulta: hallazgos, indicaciones, acuerdos."
+          />
         </label>
       </div>
 

@@ -5,11 +5,10 @@ import { PASOS, consultarEstado } from './estadoPrimeraConsulta'
 import PasoPaciente from './PasoPaciente'
 import HistoriaClinica from './HistoriaClinica'
 import PasoMedidas from './PasoMedidas'
-import PasoConsulta from './PasoConsulta'
 import PasoDiagnostico from './PasoDiagnostico'
 import './NuevoPaciente.css'
 
-// Asistente de primera consulta. Cada paso se GUARDA al avanzar: si se interrumpe, nada se pierde.
+// Asistente de primera consulta (4 pasos). Cada paso se GUARDA al avanzar: si se interrumpe, nada se pierde.
 //
 // Props:
 // - onCerrar(): cerrar sin haber creado a nadie
@@ -27,7 +26,7 @@ function NuevoPaciente({
 }) {
   const retomando = Boolean(pacienteInicial)
   const [paciente, setPaciente] = useState(pacienteInicial)
-  const [paso, setPaso] = useState(retomando ? Math.min(5, Math.max(2, pasoInicial)) : 1)
+  const [paso, setPaso] = useState(retomando ? Math.min(PASOS.length, Math.max(2, pasoInicial)) : 1)
   const [hechos, setHechos] = useState({ 1: retomando })
   const [credencial, setCredencial] = useState(null)
   const [copiada, setCopiada] = useState(false)
@@ -92,7 +91,7 @@ function NuevoPaciente({
   }
 
   function terminar() {
-    marcarHecho(5)
+    marcarHecho(4)
     salida()
   }
 
@@ -230,22 +229,10 @@ function NuevoPaciente({
           ) : null}
 
           {paso === 4 && paciente ? (
-            <PasoConsulta
-              paciente={paciente}
-              onAtras={() => setPaso(3)}
-              onOmitir={() => setPaso(5)}
-              onSiguiente={() => {
-                marcarHecho(4)
-                setPaso(5)
-              }}
-            />
-          ) : null}
-
-          {paso === 5 && paciente ? (
             <PasoDiagnostico
               paciente={paciente}
               onPaciente={actualizarPaciente}
-              onAtras={() => setPaso(4)}
+              onAtras={() => setPaso(3)}
               onFinalizar={terminar}
             />
           ) : null}
