@@ -7,7 +7,7 @@ function claveOculta(pacienteId) {
   return `nam-primera-consulta-oculta-${pacienteId}`
 }
 
-// Tarjeta de la ficha del paciente: muestra qué pasos de la primera consulta faltan y permite retomarlos.
+// Tarjeta de la ficha del paciente: muestra qué pasos del registro faltan y permite retomarlos.
 // Se calcula con los datos guardados, así que siempre es fiel a la realidad. Desaparece sola al completarse.
 // - activo: true cuando la pestaña Resumen está visible (se vuelve a calcular al volver a ella)
 // - refresco: número que cambia cuando hay que volver a calcular
@@ -54,14 +54,14 @@ function ProgresoPrimeraConsulta({ paciente, activo, refresco, onContinuar }) {
   const hechos = PASOS.length - pendientes.length
 
   return (
-    <section className="tarjeta progreso-consulta" aria-label="Primera consulta">
+    <section className="tarjeta progreso-consulta" aria-label="Registro del paciente">
       <div className="tarjeta-encabezado">
         <h2>
-          Primera consulta: {hechos} de {PASOS.length} pasos
+          Registro del paciente: {hechos} de {PASOS.length} pasos
         </h2>
         <div className="progreso-acciones">
           <button type="button" className="registro-boton" onClick={() => onContinuar(pendientes[0])}>
-            Continuar primera consulta
+            Continuar registro
           </button>
           <button type="button" className="progreso-ocultar" onClick={ocultar}>
             Ocultar

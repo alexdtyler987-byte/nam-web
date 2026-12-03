@@ -8,7 +8,7 @@ import PasoMedidas from './PasoMedidas'
 import PasoDiagnostico from './PasoDiagnostico'
 import './NuevoPaciente.css'
 
-// Asistente de primera consulta (4 pasos). Cada paso se GUARDA al avanzar: si se interrumpe, nada se pierde.
+// Asistente de registro del paciente (4 pasos). Cada paso se GUARDA al avanzar: si se interrumpe, nada se pierde.
 //
 // Props:
 // - onCerrar(): cerrar sin haber creado a nadie
@@ -80,7 +80,7 @@ function NuevoPaciente({
   function salir() {
     if (pacienteRef.current) {
       const confirmado = window.confirm(
-        'Lo que ya registraste quedó guardado. Podrás completar la primera consulta después desde la ficha del paciente. ¿Salir del asistente?',
+        'Lo que ya registraste quedó guardado. Podrás completar el registro después desde la ficha del paciente. ¿Salir del asistente?',
       )
       if (confirmado) salida()
       return
@@ -125,7 +125,7 @@ function NuevoPaciente({
   }
 
   const pasoActual = PASOS.find((p) => p.id === paso)
-  const titulo = paciente ? `Primera consulta · ${nombrePaciente(paciente)}` : 'Nuevo paciente'
+  const titulo = paciente ? `Registro · ${nombrePaciente(paciente)}` : 'Nuevo paciente'
 
   return createPortal(
     <div className="asistente-fondo">
@@ -149,7 +149,7 @@ function NuevoPaciente({
           </button>
         </header>
 
-        <ol className="asistente-pasos" aria-label="Pasos de la primera consulta">
+        <ol className="asistente-pasos" aria-label="Pasos del registro del paciente">
           {PASOS.map((p) => {
             const estado = p.id === paso ? 'actual' : hechos[p.id] ? 'hecho' : 'pendiente'
             return (

@@ -19,7 +19,7 @@ function PasoDiagnostico({ paciente, onPaciente, onAtras, onFinalizar }) {
         </button>
         <span className="asistente-acciones-espacio" />
         <button type="button" className="registro-boton" onClick={onFinalizar}>
-          Finalizar primera consulta
+          Finalizar registro
         </button>
       </div>
     </div>

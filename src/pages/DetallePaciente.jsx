@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import {
+  Link,
+  useOutletContext,
+  useParams,
+  useSearchParams,
+} from "react-router-dom";
 import { supabase } from "../supabaseClient";
 import Silueta from "./Silueta";
 import DietaSemanal from "./DietaSemanal";
@@ -20,6 +25,7 @@ import RegistrarMedicion from "./RegistrarMedicion";
 import PlanImprimible from "./PlanImprimible";
 import NuevoPaciente from "./NuevoPaciente";
 import ProgresoPrimeraConsulta from "./ProgresoPrimeraConsulta";
+import SiguientePaso from "./SiguientePaso";
 import { sincronizarPlanRecomendado } from "./sincronizacionApp";
 import {
   calcularIMC,
@@ -199,9 +205,14 @@ function DetallePaciente() {
     return (
       <div>
         <EstadoVacio fruta="cebolla" titulo="No se encontró este paciente">
-          Puede que el enlace no sea correcto o que el paciente ya no esté en tu lista.
+          Puede que el enlace no sea correcto o que el paciente ya no esté en tu
+          lista.
         </EstadoVacio>
-        <Link to="/panel/pacientes" className="volver" style={{ marginTop: "12px" }}>
+        <Link
+          to="/panel/pacientes"
+          className="volver"
+          style={{ marginTop: "12px" }}
+        >
           ‹ Volver a pacientes
         </Link>
       </div>
@@ -211,7 +222,7 @@ function DetallePaciente() {
   const imc = calcularIMC(paciente["Peso actual"], paciente.Altura);
   const categoria = categoriaIMC(imc);
   const edad = edadDesde(paciente.fecha_nacimiento);
-    const subtitulo = [
+  const subtitulo = [
     edad != null ? `${edad} años` : "Edad no registrada",
     paciente.sexo,
     paciente.DNI ? `DNI ${paciente.DNI}` : null,
@@ -233,7 +244,10 @@ function DetallePaciente() {
     .forEach((c) => {
       const tipo = String(c.tipo_comida).toLowerCase();
       const previa = filasHoy[tipo];
-      if (!previa || new Date(c.hora_completado) > new Date(previa.hora_completado)) {
+      if (
+        !previa ||
+        new Date(c.hora_completado) > new Date(previa.hora_completado)
+      ) {
         filasHoy[tipo] = c;
       }
     });
@@ -265,6 +279,15 @@ function DetallePaciente() {
         </button>
       </header>
 
+      <SiguientePaso
+        paciente={paciente}
+        plan={plan}
+        planCargado={!cargandoPlan}
+        conPlan={conPlan}
+        pestana={pestana}
+        onIr={cambiarPestana}
+      />
+
       <Pestanas
         items={PESTANAS}
         activa={pestana}
@@ -288,7 +311,7 @@ function DetallePaciente() {
             onContinuar={(paso) => setAsistente({ paso })}
           />
 
-                    <div className="detalle-grid">
+          <div className="detalle-grid">
             <section className="tarjeta tarjeta-silueta">
               <Silueta sexo={paciente.sexo} color={colorCategoria(imc)} />
             </section>
@@ -350,11 +373,12 @@ function DetallePaciente() {
                 </p>
               ) : null}
               <p className="actualizacion">
-                Última actualización: {formatoFecha(paciente.ultima_actualizacion)}
+                Última actualización:{" "}
+                {formatoFecha(paciente.ultima_actualizacion)}
               </p>
             </section>
           </div>
-          
+
           <Diagnosticos
             key={`diagnosticos-${versionAsistente}`}
             paciente={paciente}
@@ -377,10 +401,15 @@ function DetallePaciente() {
                 const fila = filasHoy[tipo];
 
                 return (
-                  <li key={tipo} className={fila ? "comida-ok" : "comida-pendiente"}>
+                  <li
+                    key={tipo}
+                    className={fila ? "comida-ok" : "comida-pendiente"}
+                  >
                     <span>
                       {capitalizar(tipo)} ·{" "}
-                      {fila ? `Listo · ${horaLima(fila.hora_completado)}` : "Pendiente"}
+                      {fila
+                        ? `Listo · ${horaLima(fila.hora_completado)}`
+                        : "Pendiente"}
                     </span>
 
                     {fila && fila.foto_path ? (
@@ -392,7 +421,9 @@ function DetallePaciente() {
 
                     {fila && !fila.foto_path ? (
                       <small>
-                        {fila.foto_borrada_en ? "Foto eliminada" : "Confirmada sin foto"}
+                        {fila.foto_borrada_en
+                          ? "Foto eliminada"
+                          : "Confirmada sin foto"}
                       </small>
                     ) : null}
                   </li>
@@ -426,7 +457,10 @@ function DetallePaciente() {
           hidden={pestana !== "consultas"}
           className="tab-panel"
         >
-          <Consultas key={`consultas-${versionAsistente}`} paciente={paciente} />
+          <Consultas
+            key={`consultas-${versionAsistente}`}
+            paciente={paciente}
+          />
         </div>
 
         {/* ---------- Gasto y plan ---------- */}
@@ -488,8 +522,15 @@ function DetallePaciente() {
               <DietaSemanal paciente={paciente} plan={plan} />
             ) : (
               <>
-                <TiraSemanal paciente={paciente} completadasHoy={completadasHoy} />
-                <ResumenNutricional paciente={paciente} plan={plan} version={version} />
+                <TiraSemanal
+                  paciente={paciente}
+                  completadasHoy={completadasHoy}
+                />
+                <ResumenNutricional
+                  paciente={paciente}
+                  plan={plan}
+                  version={version}
+                />
               </>
             )}
           </section>
